@@ -37,7 +37,7 @@ tests/filter.test.js
 - Create: `scripts/gen-heroes.mjs`
 - Create: `js/heroes.js`（脚本产物）
 
-- [ ] **Step 1: 写生成脚本**
+- [x] **Step 1: 写生成脚本**
 
 创建 `scripts/gen-heroes.mjs`：
 
@@ -96,12 +96,12 @@ writeFileSync(OUT, header, 'utf8');
 console.log(`已写入 ${heroes.length} 位英雄 -> ${OUT}`);
 ```
 
-- [ ] **Step 2: 运行脚本生成数据**
+- [x] **Step 2: 运行脚本生成数据**
 
 Run: `node scripts/gen-heroes.mjs`
 Expected: 输出类似 `已写入 140 位英雄 -> .../js/heroes.js`
 
-- [ ] **Step 3: 验证数据可被 Node 读取且字段正确**
+- [x] **Step 3: 验证数据可被 Node 读取且字段正确**
 
 Run:
 ```bash
@@ -109,7 +109,7 @@ node -e "const {HEROES}=require('./js/heroes.js'); console.log(HEROES.length); c
 ```
 Expected: 打印英雄数量（≥120）、廉颇对象（含 `ename:105`、`roles:[1,5]`、`types:[3]`）、最后一行 `true`
 
-- [ ] **Step 4: 提交**
+- [x] **Step 4: 提交**
 
 ```bash
 git add scripts/gen-heroes.mjs js/heroes.js
@@ -124,7 +124,7 @@ git commit -m "feat: 生成英雄静态数据"
 - Create: `tests/wheel-math.test.js`
 - Create: `js/wheel-math.js`
 
-- [ ] **Step 1: 写失败的测试**
+- [x] **Step 1: 写失败的测试**
 
 创建 `tests/wheel-math.test.js`：
 
@@ -224,12 +224,12 @@ test('buildWheel 目标英雄分布均匀（每个英雄都可能被抽中）', 
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `node --test tests/wheel-math.test.js`
 Expected: FAIL，报 `Cannot find module '../js/wheel-math.js'`
 
-- [ ] **Step 3: 写实现**
+- [x] **Step 3: 写实现**
 
 创建 `js/wheel-math.js`：
 
@@ -329,12 +329,12 @@ Expected: FAIL，报 `Cannot find module '../js/wheel-math.js'`
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `node --test tests/wheel-math.test.js`
 Expected: 全部 PASS（6 个测试）
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add js/wheel-math.js tests/wheel-math.test.js
@@ -349,7 +349,7 @@ git commit -m "feat: 转盘角度与抽人数学（含单测）"
 - Create: `tests/filter.test.js`
 - Create: `js/filter.js`
 
-- [ ] **Step 1: 写失败的测试**
+- [x] **Step 1: 写失败的测试**
 
 创建 `tests/filter.test.js`：
 
@@ -410,12 +410,12 @@ test('heroLabels 输出分路与职业的中文标签', () => {
 });
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [x] **Step 2: 运行测试确认失败**
 
 Run: `node --test tests/filter.test.js`
 Expected: FAIL，报 `Cannot find module '../js/filter.js'`
 
-- [ ] **Step 3: 写实现**
+- [x] **Step 3: 写实现**
 
 创建 `js/filter.js`：
 
@@ -491,12 +491,12 @@ Expected: FAIL，报 `Cannot find module '../js/filter.js'`
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [x] **Step 4: 运行测试确认通过**
 
 Run: `node --test tests/filter.test.js`
 Expected: 8 个测试全部 PASS
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add js/filter.js tests/filter.test.js
@@ -511,7 +511,7 @@ git commit -m "feat: 英雄筛选逻辑（含单测）"
 - Create: `index.html`
 - Create: `css/styles.css`
 
-- [ ] **Step 1: 写页面结构**
+- [x] **Step 1: 写页面结构**
 
 创建 `index.html`：
 
@@ -593,7 +593,7 @@ git commit -m "feat: 英雄筛选逻辑（含单测）"
 </html>
 ```
 
-- [ ] **Step 2: 写样式**
+- [x] **Step 2: 写样式**
 
 创建 `css/styles.css`：
 
@@ -868,12 +868,12 @@ html, body {
 }
 ```
 
-- [ ] **Step 3: 浏览器验证骨架**
+- [x] **Step 3: 浏览器验证骨架**
 
 Run: 用浏览器打开 `index.html`（Windows 可执行 `start index.html`）
 Expected: 深色页面，两排筛选区域为空 chips，命中数显示"命中 0 位英雄"，转盘位置空白但占位，控制台有 `WZ.HEROES` 等已加载、`app.js` 404 错误（下一步创建）
 
-- [ ] **Step 4: 提交**
+- [x] **Step 4: 提交**
 
 ```bash
 git add index.html css/styles.css
@@ -887,7 +887,7 @@ git commit -m "feat: 页面骨架与样式"
 **Files:**
 - Create: `js/wheel.js`
 
-- [ ] **Step 1: 写渲染模块**
+- [x] **Step 1: 写渲染模块**
 
 创建 `js/wheel.js`：
 
@@ -1086,7 +1086,7 @@ git commit -m "feat: 页面骨架与样式"
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 ```
 
-- [ ] **Step 2: 用临时脚本验证渲染（不提交）**
+- [x] **Step 2: 用临时脚本验证渲染（不提交）**
 
 在浏览器控制台（打开 `index.html` 后）执行：
 
@@ -1096,7 +1096,7 @@ WZ.createWheel({ canvas: document.getElementById('wheel'), onFinish: console.log
 
 Expected: 转盘显示 24 个扇区、英雄名沿半径排布、顶部金色指针；控制台无报错
 
-- [ ] **Step 3: 提交**
+- [x] **Step 3: 提交**
 
 ```bash
 git add js/wheel.js
@@ -1110,7 +1110,7 @@ git commit -m "feat: Canvas 转盘渲染与旋转动画"
 **Files:**
 - Create: `js/app.js`
 
-- [ ] **Step 1: 写应用逻辑**
+- [x] **Step 1: 写应用逻辑**
 
 创建 `js/app.js`：
 
@@ -1324,7 +1324,7 @@ git commit -m "feat: Canvas 转盘渲染与旋转动画"
 
 > 注意：`app.js` 里 `var wheel` 在使用它的事件处理函数之前声明，但 `updateWheel()` 在 `refresh()` 里被调用——此时 `wheel` 已赋值（`refresh()` 在文件末尾调用）。不要把 `refresh()` 提前到 `createWheel` 之前。
 
-- [ ] **Step 2: 浏览器验证基本流程**
+- [x] **Step 2: 浏览器验证基本流程**
 
 Run: `start index.html`
 Expected:
@@ -1333,7 +1333,7 @@ Expected:
 - 点「清空」：回到全部
 - 点「开始」：转盘旋转约 4 秒停下，弹出结果卡片，头像与大图正常显示
 
-- [ ] **Step 3: 提交**
+- [x] **Step 3: 提交**
 
 ```bash
 git add js/app.js
@@ -1347,7 +1347,7 @@ git commit -m "feat: 筛选交互与转盘接线"
 **Files:**
 - Modify: `js/app.js`（只在上表任一场景与预期不符时修补 `updateWheel()`）
 
-- [ ] **Step 1: 验证三种边界状态**
+- [x] **Step 1: 验证三种边界状态**
 
 手动执行以下场景并记录现象：
 
@@ -1359,25 +1359,25 @@ git commit -m "feat: 筛选交互与转盘接线"
 
 如果某个场景与上表不符，修 `js/app.js` 的 `updateWheel()` 分支，不要改数学模块。
 
-- [ ] **Step 2: 验证旋转期间不可重复触发**
+- [x] **Step 2: 验证旋转期间不可重复触发**
 
 点「开始」后立刻连点 3 次按钮。
 
 Expected: 只发生一次旋转；按钮在旋转中处于禁用态（灰）。（提示：按钮在 `spinOnce` 开头 `wheel.isSpinning()` 为真时直接 return，双保险）
 
-- [ ] **Step 3: 验证头像降级**
+- [x] **Step 3: 验证头像降级**
 
 DevTools → Network 面板勾选 Offline，刷新（或临时改 `avatarUrl` 为错误地址），点开结果卡片。
 
 Expected: 头像位置显示金色首字圆形，无破图图标，页面不报错；恢复网络后刷新正常显示头像
 
-- [ ] **Step 4: 验证"再抽一次"**
+- [x] **Step 4: 验证"再抽一次"**
 
 点结果卡片的「再抽一次」。
 
 Expected: 卡片关闭并立即开始新的旋转，落点在筛选范围内；连续多次都不越界
 
-- [ ] **Step 5: 提交修补（如无修改则跳过）**
+- [x] **Step 5: 提交修补（如无修改则跳过）**
 
 ```bash
 git add -A
@@ -1391,7 +1391,7 @@ git commit -m "fix: 边界状态与结果卡片修补"
 **Files:**
 - Modify: `css/styles.css`
 
-- [ ] **Step 1: 手机视口验证**
+- [x] **Step 1: 手机视口验证**
 
 Chrome DevTools 切到 iPhone SE（375×667）与 Galaxy S8（360×740）。
 
@@ -1403,19 +1403,19 @@ Expected:
 
 如出现横向溢出，修正 `css/styles.css` 的 padding 与 `width: min(...)` 值后复验。
 
-- [ ] **Step 2: 验证 reduced motion**
+- [x] **Step 2: 验证 reduced motion**
 
 DevTools → Rendering → 勾选 `prefers-reduced-motion: reduce`，点「开始」。
 
 Expected: 旋转约 1 秒结束，仍能正确出结果
 
-- [ ] **Step 3: 验证键盘操作**
+- [x] **Step 3: 验证键盘操作**
 
 用 Tab 键依次聚焦 chips 与「开始」按钮，用 Enter/空格触发。
 
 Expected: 焦点可见，chips 可通过键盘切换筛选，按钮可触发旋转，Esc 可关闭结果卡片
 
-- [ ] **Step 4: 提交**
+- [x] **Step 4: 提交**
 
 ```bash
 git add css/styles.css
@@ -1428,12 +1428,12 @@ git commit -m "style: 移动端与无障碍收尾"
 
 **Files:** 无新增
 
-- [ ] **Step 1: 跑全部单测**
+- [x] **Step 1: 跑全部单测**
 
-Run: `node --test tests/`
+Run: `node --test`
 Expected: `wheel-math` 6 个 + `filter` 8 个测试全部 PASS，无 skipped
 
-- [ ] **Step 2: 跑验收流程**
+- [x] **Step 2: 跑验收流程**
 
 按设计文档第 6 节验收：
 
@@ -1443,12 +1443,12 @@ Expected: `wheel-math` 6 个 + `filter` 8 个测试全部 PASS，无 skipped
 4. 同时选「中路」+「打野」→ 交集生效，命中数等于两个筛选结果交集大小
 5. 手机视口下完成上述操作，无横向滚动、按钮可点
 
-- [ ] **Step 3: 确认无遗留调试代码**
+- [x] **Step 3: 确认无遗留调试代码**
 
 Run: `grep -rn "console.log\|debugger" js/`
 Expected: 无输出（生成脚本 `scripts/gen-heroes.mjs` 的 `console.log` 不算）
 
-- [ ] **Step 4: 最终提交并推送分支**
+- [x] **Step 4: 最终提交并推送分支**
 
 ```bash
 git add -A
