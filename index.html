@@ -9,38 +9,26 @@
 </head>
 <body>
   <main class="app">
-    <header class="app-header">
-      <h1>打野还是辅助？让转盘决定</h1>
-      <p class="app-sub">先筛分路和职业，再转到哪玩哪</p>
-    </header>
-
-    <section class="filters" aria-label="英雄筛选">
-      <div class="filter-group">
-        <div class="filter-head">
-          <span class="filter-title">分路</span>
-          <div class="filter-quick">
-            <button type="button" class="link-btn" data-quick="lanes:all">全选</button>
-            <button type="button" class="link-btn" data-quick="lanes:none">清空</button>
-          </div>
-        </div>
-        <div class="chips" id="laneChips"></div>
-      </div>
-
-      <div class="filter-group">
-        <div class="filter-head">
-          <span class="filter-title">职业</span>
-          <div class="filter-quick">
-            <button type="button" class="link-btn" data-quick="classes:all">全选</button>
-            <button type="button" class="link-btn" data-quick="classes:none">清空</button>
-          </div>
-        </div>
-        <div class="chips" id="classChips"></div>
-      </div>
-
-      <p class="hit-count" id="hitCount">命中 0 位英雄</p>
+    <!-- 第一步：选分路 -->
+    <section class="view view-picker" id="pickerView">
+      <header class="app-header">
+        <h1>今天打哪路？</h1>
+        <p class="app-sub">先选一条路，再让转盘替你挑英雄</p>
+      </header>
+      <div class="lane-grid" id="laneGrid"></div>
+      <p class="picker-foot">共 <span id="pickerTotal">0</span> 位英雄</p>
     </section>
 
-    <section class="wheel-area">
+    <!-- 第二步：转盘 -->
+    <section class="view view-wheel" id="wheelView" hidden>
+      <header class="wheel-header">
+        <button type="button" class="back-btn" id="backBtn" aria-label="返回选择分路">
+          <span aria-hidden="true">←</span> 换条路
+        </button>
+        <h1 class="lane-title" id="laneTitle"></h1>
+        <p class="lane-count" id="laneCount"></p>
+      </header>
+
       <div class="wheel-stage">
         <canvas id="wheel" aria-label="英雄转盘"></canvas>
         <button type="button" class="wheel-start" id="spinBtn">开始</button>
@@ -67,8 +55,9 @@
   </div>
 
   <script src="js/heroes.js"></script>
+  <script src="js/lanes.js"></script>
+  <script src="js/hero-labels.js"></script>
   <script src="js/wheel-math.js"></script>
-  <script src="js/filter.js"></script>
   <script src="js/wheel.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -36,10 +36,13 @@
     function drawEmpty() {
       var size = state.size;
       var center = size / 2;
+      var radius = center - 6;
       ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
+      // 容器隐藏时尺寸为 0，画布还没量出来，直接跳过绘制
+      if (radius <= 0) return;
       ctx.beginPath();
-      ctx.arc(center, center, center - 6, 0, Math.PI * 2);
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
       ctx.strokeStyle = RING_COLOR;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 6]);
@@ -57,8 +60,11 @@
       }
       var center = size / 2;
       var radius = center - 6;
+      // 容器隐藏或尚未布局时半径为负/为零，无法绘制
+      if (radius <= 0) return;
       var segment = (Math.PI * 2) / slots.length;
-      var fontSize = Math.max(9, Math.min(15, (size / slots.length) * 0.78));
+      // 文字沿半径排布，扇区外沿弧长才是真正的宽度约束
+      var fontSize = Math.max(9, Math.min(14, segment * radius * 0.55));
 
       ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);

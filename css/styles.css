@@ -6,7 +6,6 @@
   --muted: #8f9bb3;
   --gold: #d9b464;
   --gold-strong: #f0cf85;
-  --danger: #e2685f;
   --radius: 16px;
 }
 
@@ -27,87 +26,104 @@ html, body {
   padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
 }
 
+.view[hidden] { display: none; }
+
 .app-header h1 {
   margin: 4px 0 6px;
-  font-size: clamp(20px, 5.6vw, 26px);
+  font-size: clamp(22px, 6vw, 28px);
   letter-spacing: 0.5px;
 }
 
 .app-sub {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   color: var(--muted);
   font-size: 13px;
 }
 
-.filters {
-  background: var(--bg-soft);
-  border: 1px solid var(--line);
+/* ---------- 分路选择 ---------- */
+
+.lane-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.lane-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 112px;
+  padding: 16px;
   border-radius: var(--radius);
-  padding: 14px;
-}
-
-.filter-group + .filter-group { margin-top: 14px; }
-
-.filter-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.filter-title {
-  font-size: 13px;
-  color: var(--muted);
-  letter-spacing: 1px;
-}
-
-.filter-quick { display: flex; gap: 10px; }
-
-.link-btn {
-  background: none;
-  border: 0;
-  padding: 6px 2px;
-  color: var(--muted);
-  font-size: 12px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--lane-color) 26%, transparent), transparent 70%),
+    var(--bg-soft);
+  color: var(--text);
   cursor: pointer;
-  min-height: 32px;
+  text-align: left;
+  transition: transform 0.18s, border-color 0.18s;
+  overflow: hidden;
 }
 
-.link-btn:hover { color: var(--gold); }
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.lane-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--lane-color);
 }
 
-.chip {
+.lane-card:hover { transform: translateY(-2px); border-color: var(--lane-color); }
+
+.lane-card:focus-visible { outline: 2px solid var(--gold-strong); outline-offset: 2px; }
+
+.lane-name { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+
+.lane-num { font-size: 12px; color: var(--muted); }
+
+.picker-foot {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- 转盘 ---------- */
+
+.wheel-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.back-btn {
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
+  padding: 0 14px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.03);
-  color: var(--text);
+  color: var(--muted);
   font-size: 14px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.chip[aria-pressed="true"] {
-  background: linear-gradient(180deg, var(--gold-strong), var(--gold));
-  border-color: var(--gold);
-  color: #201808;
-  font-weight: 600;
+.back-btn:hover { color: var(--text); border-color: var(--gold); }
+
+.lane-title {
+  margin: 0;
+  font-size: clamp(20px, 5.4vw, 26px);
+  text-align: center;
+  color: var(--lane-color, var(--gold-strong));
+  letter-spacing: 2px;
 }
 
-.hit-count {
-  margin: 14px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-  text-align: right;
-}
-
-.wheel-area { margin-top: 22px; }
+.lane-count { margin: 0; font-size: 12px; color: var(--muted); text-align: right; }
 
 .wheel-stage {
   position: relative;
@@ -151,6 +167,8 @@ html, body {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ---------- 结果卡片 ---------- */
 
 .modal {
   position: fixed;
@@ -213,10 +231,7 @@ html, body {
 .avatar-wrap.is-fallback img { display: none; }
 .avatar-wrap.is-fallback .avatar-fallback { display: grid; }
 
-.modal-card h2 {
-  margin: 0 0 4px;
-  font-size: 24px;
-}
+.modal-card h2 { margin: 0 0 4px; font-size: 24px; }
 
 .result-title { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
 
@@ -258,11 +273,14 @@ html, body {
 }
 
 @media (max-width: 360px) {
-  .chip { padding: 0 12px; font-size: 13px; }
   .app { padding-left: 12px; padding-right: 12px; }
+  .lane-grid { grid-template-columns: repeat(2, 1fr); }
+  .lane-card { min-height: 96px; padding: 12px; }
+  .wheel-header { grid-template-columns: auto 1fr; }
+  .lane-count { grid-column: 1 / -1; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .modal-card { animation: none; }
-  .wheel-start { transition: none; }
+  .wheel-start, .lane-card { transition: none; }
 }

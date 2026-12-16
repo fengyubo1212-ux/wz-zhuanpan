@@ -1,0 +1,7 @@
+# 截图产物
+screenshots/
+
+# 临时 Chrome 配置
+chrome-profile/
+
+node_modules/

@@ -1,19 +1,22 @@
-// 页面接线：筛选 chips、状态、转盘、结果卡片
+// 页面接线：选分路 → 转盘 → 结果卡片
 (function () {
   var WZ = window.WZ;
   var HEROES = WZ.HEROES;
-  var F = WZ.filter;
+  var LANES = WZ.lanes;
+  var LABELS = WZ.labels;
   var M = WZ.wheelMath;
 
-  var MAX_SLOTS = 24;
-
   var els = {
-    laneChips: document.getElementById('laneChips'),
-    classChips: document.getElementById('classChips'),
-    hitCount: document.getElementById('hitCount'),
-    wheelHint: document.getElementById('wheelHint'),
-    spinBtn: document.getElementById('spinBtn'),
+    pickerView: document.getElementById('pickerView'),
+    wheelView: document.getElementById('wheelView'),
+    laneGrid: document.getElementById('laneGrid'),
+    pickerTotal: document.getElementById('pickerTotal'),
+    backBtn: document.getElementById('backBtn'),
+    laneTitle: document.getElementById('laneTitle'),
+    laneCount: document.getElementById('laneCount'),
     canvas: document.getElementById('wheel'),
+    spinBtn: document.getElementById('spinBtn'),
+    wheelHint: document.getElementById('wheelHint'),
     modal: document.getElementById('resultModal'),
     resultAvatar: document.getElementById('resultAvatar'),
     resultFallback: document.getElementById('resultFallback'),
@@ -25,150 +28,114 @@
   };
 
   var state = {
-    lanes: [],
-    classes: [],
-    matched: [],
-    slots: [],
+    laneKey: null,
+    heroes: [],
   };
 
   var wheel = null;
 
   function avatarUrl(ename) {
     return (
-      'https://game.gtimg.cn/images/yxzj/img201606/heroimg/' +
-      ename +
-      '/' +
-      ename +
-      '.jpg'
+      'https://game.gtimg.cn/images/yxzj/img201606/heroimg/' + ename + '/' + ename + '.jpg'
     );
   }
 
-  function buildChip(options, group) {
+  function buildLaneCard(lane) {
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'chip';
-    btn.textContent = options.label;
-    btn.dataset.value = String(options.value);
-    btn.dataset.group = group;
-    btn.setAttribute('aria-pressed', 'false');
+    btn.className = 'lane-card';
+    btn.dataset.key = lane.key;
+    btn.style.setProperty('--lane-color', lane.color);
+
+    var count = LANES.heroesForLane(lane.key, HEROES).length;
+
+    var name = document.createElement('span');
+    name.className = 'lane-name';
+    name.textContent = lane.label;
+
+    var num = document.createElement('span');
+    num.className = 'lane-num';
+    num.textContent = count + ' 位';
+
+    btn.appendChild(name);
+    btn.appendChild(num);
     btn.addEventListener('click', function () {
-      toggleValue(group, options.value, btn);
+      openLane(lane.key);
     });
     return btn;
   }
 
-  function toggleValue(group, value, btn) {
-    if (wheel && wheel.isSpinning()) return;
-    var list = state[group];
-    var at = list.indexOf(value);
-    if (at === -1) list.push(value);
-    else list.splice(at, 1);
-    btn.setAttribute('aria-pressed', at === -1 ? 'true' : 'false');
-    refresh();
+  function mountLaneCards() {
+    LANES.LANES.forEach(function (lane) {
+      els.laneGrid.appendChild(buildLaneCard(lane));
+    });
+    els.pickerTotal.textContent = String(HEROES.length);
   }
 
-  function setGroup(group, values) {
-    if (wheel && wheel.isSpinning()) return;
-    state[group] = values.slice();
-    var container = group === 'lanes' ? els.laneChips : els.classChips;
-    Array.prototype.forEach.call(container.children, function (btn) {
-      var on = state[group].indexOf(Number(btn.dataset.value)) !== -1;
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    refresh();
+  function openLane(laneKey) {
+    var lane = LANES.laneByKey(laneKey);
+    if (!lane) return;
+    state.laneKey = laneKey;
+    state.heroes = LANES.heroesForLane(laneKey, HEROES);
+
+    els.laneTitle.textContent = lane.label;
+    els.laneTitle.style.setProperty('--lane-color', lane.color);
+    els.laneCount.textContent = state.heroes.length + ' 位英雄';
+
+    els.pickerView.hidden = true;
+    els.wheelView.hidden = false;
+
+    // 转盘容器刚从 hidden 变为可见，画布需要重新量尺寸
+    wheel.resize();
+    renderLane();
+    window.scrollTo(0, 0);
   }
 
-  function mountChips() {
-    F.LANE_OPTIONS.forEach(function (option) {
-      els.laneChips.appendChild(buildChip(option, 'lanes'));
-    });
-    F.CLASS_OPTIONS.forEach(function (option) {
-      els.classChips.appendChild(buildChip(option, 'classes'));
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (btn) {
-      btn.addEventListener('click', function () {
-        var parts = btn.dataset.quick.split(':');
-        var group = parts[0];
-        var mode = parts[1];
-        var all =
-          group === 'lanes'
-            ? F.LANE_OPTIONS.map(function (o) { return o.value; })
-            : F.CLASS_OPTIONS.map(function (o) { return o.value; });
-        setGroup(group, mode === 'all' ? all : []);
-      });
-    });
+  function renderLane() {
+    els.spinBtn.disabled = state.heroes.length < 2;
+    els.wheelHint.textContent = '';
+    wheel.render(state.heroes);
   }
 
-  // 一组选项全部选中时等同于「不限制该组」，避免非标准编码的英雄被误排除
-  function effectiveSelection(group, options) {
-    var all = options.map(function (o) { return o.value; });
-    return state[group].length === all.length ? [] : state[group];
-  }
-
-  function refresh() {
-    state.matched = F.filterHeroes(HEROES, {
-      lanes: effectiveSelection('lanes', F.LANE_OPTIONS),
-      classes: effectiveSelection('classes', F.CLASS_OPTIONS),
-    });
-    els.hitCount.textContent = '命中 ' + state.matched.length + ' 位英雄';
-    updateWheel();
-  }
-
-  function updateWheel() {
-    if (!wheel || wheel.isSpinning()) return;
-    var total = state.matched.length;
-
-    if (total === 0) {
-      state.slots = [];
-      wheel.render([]);
-      els.spinBtn.disabled = true;
-      els.wheelHint.textContent = '没有符合条件的英雄，换个筛选试试';
-      return;
-    }
-    if (total === 1) {
-      state.slots = state.matched.slice();
-      wheel.render(state.slots);
-      els.spinBtn.disabled = true;
-      els.wheelHint.textContent = '只剩 1 位英雄了：' + state.matched[0].cname;
-      return;
-    }
-    els.spinBtn.disabled = false;
-    state.slots =
-      total > MAX_SLOTS
-        ? M.shuffleInPlace(state.matched.slice(), Math.random).slice(0, MAX_SLOTS)
-        : state.matched.slice();
-    wheel.render(state.slots);
-    els.wheelHint.textContent = total > MAX_SLOTS ? '从 ' + total + ' 位英雄中抽取' : '';
+  function backToPicker() {
+    if (wheel.isSpinning()) return;
+    hideResult();
+    els.wheelView.hidden = true;
+    els.pickerView.hidden = false;
+    window.scrollTo(0, 0);
   }
 
   function spinOnce() {
-    if (!wheel || wheel.isSpinning()) return;
-    var total = state.matched.length;
-    if (total < 2) return;
-    var built = M.buildWheel(state.matched, MAX_SLOTS, Math.random);
-    state.slots = built.slots;
-    wheel.render(state.slots);
+    if (wheel.isSpinning()) return;
+    if (state.heroes.length < 2) return;
     els.spinBtn.disabled = true;
-    els.wheelHint.textContent = total > MAX_SLOTS ? '从 ' + total + ' 位英雄中抽取' : '';
+    els.wheelHint.textContent = '转起来了…';
+    // 整路的英雄都在盘上，指针落点即为结果
+    var targetIndex = Math.floor(Math.random() * state.heroes.length);
     wheel.spin({
-      targetIndex: built.targetIndex,
+      targetIndex: targetIndex,
       turns: 5 + Math.floor(Math.random() * 4),
       durationMs: wheel.isReducedMotion() ? 1000 : 4000,
     });
   }
 
   function onSpinFinish(result) {
-    els.spinBtn.disabled = state.matched.length < 2;
+    els.spinBtn.disabled = state.heroes.length < 2;
+    els.wheelHint.textContent = '';
     showResult(result.hero);
   }
 
   function showResult(hero) {
     if (!hero) return;
-    var labels = F.heroLabels(hero);
+    var lane = LANES.laneByKey(state.laneKey);
+
     els.resultName.textContent = hero.cname;
     els.resultTitle.textContent = hero.title || '';
+
     els.resultTags.innerHTML = '';
-    labels.classes.concat(labels.lanes).forEach(function (text) {
+    var tags = LABELS.classLabels(hero);
+    if (lane) tags.push(lane.label);
+    tags.forEach(function (text) {
       var tag = document.createElement('span');
       tag.className = 'tag';
       tag.textContent = text;
@@ -190,13 +157,14 @@
     els.modal.hidden = true;
   }
 
-  mountChips();
+  mountLaneCards();
 
   wheel = WZ.createWheel({
     canvas: els.canvas,
     onFinish: onSpinFinish,
   });
 
+  els.backBtn.addEventListener('click', backToPicker);
   els.spinBtn.addEventListener('click', spinOnce);
   els.closeBtn.addEventListener('click', hideResult);
   els.againBtn.addEventListener('click', function () {
@@ -207,8 +175,9 @@
     if (event.target === els.modal) hideResult();
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !els.modal.hidden) hideResult();
+    if (event.key === 'Escape') {
+      if (!els.modal.hidden) hideResult();
+      else if (!els.wheelView.hidden) backToPicker();
+    }
   });
-
-  refresh();
 })();
